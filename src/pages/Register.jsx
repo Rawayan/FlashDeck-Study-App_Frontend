@@ -1,13 +1,16 @@
 import { useState } from "react";
 import {
   Link,
+  Navigate,
   useNavigate,
 } from "react-router-dom";
 
-import { registerUser } from "../api/auth";
+import { demoLogin, registerUser } from "../api/auth";
+import { useAuth } from "../auth/AuthContext";
 
 function Register() {
   const navigate = useNavigate();
+  const { accessToken, login } = useAuth();
 
   const [form, setForm] = useState({
     username: "",
@@ -17,6 +20,11 @@ function Register() {
 
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+
+  if (accessToken) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleChange = (e) => {
     setForm((previous) => ({
@@ -54,6 +62,29 @@ function Register() {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    setErrors({});
+    setDemoLoading(true);
+
+    try {
+      const data = await demoLogin();
+
+      login(data);
+
+      navigate("/", { replace: true });
+    } catch (err) {
+      console.error("Demo login error:", err);
+
+      setErrors(
+        err.response?.data || {
+          detail: "Unable to start the demo. Please try again.",
+        }
+      );
+    } finally {
+      setDemoLoading(false);
     }
   };
 
@@ -161,13 +192,30 @@ function Register() {
           <button
             type="submit"
             className="primary-button"
-            disabled={loading}
+            disabled={loading || demoLoading}
           >
             {loading
               ? "Creating..."
               : "Create account"}
           </button>
         </form>
+
+        <div className="demo-login">
+          <div className="auth-divider">
+            <span>or</span>
+          </div>
+
+          <button
+            type="button"
+            className="secondary-button demo-button"
+            onClick={handleDemoLogin}
+            disabled={loading || demoLoading}
+          >
+            {demoLoading
+              ? "Logging in..."
+              : "Login as Demo User"}
+          </button>
+        </div>
 
         <p className="auth-footer">
           Already have an account?{" "}

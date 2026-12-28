@@ -1,15 +1,22 @@
 import { useState } from "react";
 import {
   Link,
+  Navigate,
+  useLocation,
   useNavigate,
 } from "react-router-dom";
 
-import { loginUser } from "../api/auth";
+import { demoLogin, loginUser } from "../api/auth";
 import { useAuth } from "../auth/AuthContext";
 
 function Login() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const location = useLocation();
+  const { accessToken, login } = useAuth();
+
+  const from = location.state?.from
+    ? `${location.state.from.pathname}${location.state.from.search || ""}`
+    : "/";
 
   const [form, setForm] = useState({
     username: "",
@@ -18,6 +25,11 @@ function Login() {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+
+  if (accessToken) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleChange = (e) => {
     setForm((previous) => ({
@@ -52,7 +64,7 @@ function Login() {
         },
       });
 
-      navigate("/", { replace: true });
+      navigate(from, { replace: true });
     } catch (err) {
       console.error("Login error:", err);
 
@@ -62,6 +74,28 @@ function Login() {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    setError("");
+    setDemoLoading(true);
+
+    try {
+      const data = await demoLogin();
+
+      login(data);
+
+      navigate(from, { replace: true });
+    } catch (err) {
+      console.error("Demo login error:", err);
+
+      setError(
+        err.response?.data?.detail ||
+          "Unable to start the demo. Please try again."
+      );
+    } finally {
+      setDemoLoading(false);
     }
   };
 
@@ -121,13 +155,30 @@ function Login() {
           <button
             type="submit"
             className="primary-button"
-            disabled={loading}
+            disabled={loading || demoLoading}
           >
             {loading
               ? "Logging in..."
               : "Login"}
           </button>
         </form>
+
+        <div className="demo-login">
+          <div className="auth-divider">
+            <span>or</span>
+          </div>
+
+          <button
+            type="button"
+            className="secondary-button demo-button"
+            onClick={handleDemoLogin}
+            disabled={loading || demoLoading}
+          >
+            {demoLoading
+              ? "Logging in..."
+              : "Login as Demo User"}
+          </button>
+        </div>
 
         <p className="auth-footer">
           Don't have an account?{" "}

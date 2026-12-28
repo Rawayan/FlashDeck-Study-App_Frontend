@@ -11,7 +11,7 @@ function Navbar() {
           FlashDeck
         </Link>
 
-        {user && (
+        {user ? (
           <div className="nav-links">
             <Link to="/">Dashboard</Link>
 
@@ -21,12 +21,24 @@ function Navbar() {
               {user.username}
             </span>
 
+            {user.username === "demo" && (
+              <span className="demo-badge">
+                Demo
+              </span>
+            )}
+
             <button
               type="button"
               onClick={logout}
             >
               Logout
             </button>
+          </div>
+        ) : (
+          <div className="nav-links">
+            <Link to="/login">Login</Link>
+
+            <Link to="/register">Register</Link>
           </div>
         )}
       </div>

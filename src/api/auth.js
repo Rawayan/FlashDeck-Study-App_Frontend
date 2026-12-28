@@ -9,6 +9,12 @@ export const loginUser = async (credentials) => {
   return response.data;
 };
 
+export const demoLogin = async () => {
+  const response = await client.post("/demo-login/");
+
+  return response.data;
+};
+
 export const registerUser = async (data) => {
   const response = await client.post(
     "/register/",

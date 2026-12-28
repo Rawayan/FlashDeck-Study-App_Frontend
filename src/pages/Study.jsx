@@ -222,13 +222,6 @@ function Study() {
 
         {!showAnswer ? (
           <div className="show-answer-section">
-            {currentCard.hint && (
-              <p className="study-hint">
-                <strong>Hint:</strong>{" "}
-                {currentCard.hint}
-              </p>
-            )}
-
             <button
               className="primary-button show-answer-button"
               onClick={() => setShowAnswer(true)}

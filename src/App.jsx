@@ -1,8 +1,10 @@
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
+import { useAuth } from "./auth/AuthContext";
 
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
@@ -13,18 +15,25 @@ import CardForm from "./pages/CardForm";
 import Study from "./pages/Study";
 
 function App() {
+  const { accessToken } = useAuth();
+
   return (
     <>
       <Navbar />
 
       <Routes>
+        {/* Public home page. Logged-in users see the Dashboard. */}
+        <Route
+          path="/"
+          element={accessToken ? <Dashboard /> : <Landing />}
+        />
+
         {/* Public routes */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
         {/* Protected routes */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<Dashboard />} />
           <Route path="/decks" element={<DeckList />} />
           <Route path="/decks/new" element={<DeckForm />} />
           <Route path="/decks/:id" element={<DeckDetail />} />
@@ -33,6 +42,8 @@ function App() {
           <Route path="/cards/:id/edit" element={<CardForm />} />
           <Route path="/decks/:id/study" element={<Study />} />
         </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
   );
